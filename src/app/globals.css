@@ -1,15 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0f;
-  --foreground: #f5f5f5;
-  --card: #12121a;
-  --card-border: #2a2a3a;
-  --primary: #a855f7;
-  --primary-hover: #9333ea;
-  --secondary: #ec4899;
-  --accent: #06b6d4;
-  --muted: #6b7280;
+  --background: #050505;
+  --foreground: #ffffff;
+  --card: #121212;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --primary: #3b82f6;
+  /* Electric Blue */
+  --primary-hover: #2563eb;
+  --secondary: #8b5cf6;
+  /* Electric Purple */
+  --accent: #3b82f6;
+  --muted: #9ca3af;
+  --gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  --gold: #ffd700;
 }
 
 @theme inline {
@@ -20,7 +25,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   min-height: 100vh;
 }
 
@@ -66,16 +71,19 @@ body {
 
 /* Background pattern */
 .bg-pattern {
-  background-image: 
+  background-image:
     radial-gradient(circle at 25% 25%, rgba(168, 85, 247, 0.05) 0%, transparent 50%),
     radial-gradient(circle at 75% 75%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
 }
 
 /* Animations */
 @keyframes pulse-glow {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
   }
+
   50% {
     box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
   }
@@ -86,9 +94,12 @@ body {
 }
 
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-5px);
   }

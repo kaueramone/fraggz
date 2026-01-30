@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button, Input, Card } from '@/components/ui'
@@ -69,15 +70,21 @@ export default function RegisterPage() {
         <main className="min-h-screen flex items-center justify-center p-4 bg-pattern">
             {/* Background effects */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-1/3 left-1/4 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl" />
-                <div className="absolute bottom-1/3 right-1/4 w-72 h-72 bg-pink-600/10 rounded-full blur-3xl" />
+                <div className="absolute top-1/3 left-1/4 w-72 h-72 bg-blue-600/10 rounded-full blur-3xl" />
+                <div className="absolute bottom-1/3 right-1/4 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl" />
             </div>
 
             <div className="relative z-10 w-full max-w-md">
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <Link href="/">
-                        <h1 className="text-4xl font-black gradient-text mb-2">FRAGGZ</h1>
+                    <Link href="/" className="inline-block">
+                        <Image
+                            src="/fraggz-logo.png"
+                            alt="FRAGGZ"
+                            width={180}
+                            height={48}
+                            className="mx-auto mb-2"
+                        />
                     </Link>
                     <p className="text-gray-400">Crie sua conta gamer</p>
                 </div>
@@ -143,7 +150,7 @@ export default function RegisterPage() {
                     <div className="mt-6 text-center">
                         <p className="text-gray-400 text-sm">
                             Já tem uma conta?{' '}
-                            <Link href="/login" className="text-purple-400 hover:text-purple-300 font-medium">
+                            <Link href="/login" className="text-blue-400 hover:text-blue-300 font-medium">
                                 Entrar
                             </Link>
                         </p>

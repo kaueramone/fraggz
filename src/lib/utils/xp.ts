@@ -7,6 +7,8 @@ export const XP_REWARDS: Record<XpAction, number> = {
     complete_profile: 50,
     connect_steam: 100,
     receive_recommendation: 25,
+    steam_playtime: 1, // Base value, actual value is calculated dynamically
+    achievement: 50,   // Base value, actual value depends on achievement
 }
 
 // Level calculation: level = floor(sqrt(xp / 100))

@@ -11,8 +11,8 @@ export function Card({ children, className, hover = false }: CardProps) {
     return (
         <div
             className={cn(
-                'bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-xl p-4',
-                hover && 'transition-all duration-200 hover:border-gray-600 hover:bg-gray-800/70',
+                'bg-[#121212] backdrop-blur-sm border border-white/[0.08] rounded-xl p-4',
+                hover && 'transition-all duration-200 hover:border-blue-500/50 hover:bg-[#1a1a1a]',
                 className
             )}
         >

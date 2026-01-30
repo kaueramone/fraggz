@@ -1,9 +1,12 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardTitle, Button, Input } from '@/components/ui'
-import type { Profile, SteamGame } from '@/types'
+import { TagSelector } from '@/components/profile'
+import type { Profile, SocialLink, SocialPlatform } from '@/types'
+import { SOCIAL_PLATFORMS } from '@/types'
 
 interface SteamApiGame {
     appId: string
@@ -15,11 +18,20 @@ interface SteamApiGame {
 export default function SettingsPage() {
     const supabase = createClient()
     const [profile, setProfile] = useState<Profile | null>(null)
+    const [socialLinks, setSocialLinks] = useState<SocialLink[]>([])
+
+    // Steam State
     const [steamId, setSteamId] = useState('')
     const [isLoading, setIsLoading] = useState(true)
     const [isSyncing, setIsSyncing] = useState(false)
     const [syncStatus, setSyncStatus] = useState<'idle' | 'success' | 'error'>('idle')
     const [errorMessage, setErrorMessage] = useState('')
+    const [totalHours, setTotalHours] = useState(0)
+
+    // Social Link State
+    const [newLinkUrl, setNewLinkUrl] = useState('')
+    const [selectedPlatform, setSelectedPlatform] = useState<SocialPlatform>('twitch')
+    const [isSavingLink, setIsSavingLink] = useState(false)
 
     const fetchProfile = useCallback(async () => {
         const { data: { user } } = await supabase.auth.getUser()
@@ -35,6 +47,28 @@ export default function SettingsPage() {
             setProfile(data)
             setSteamId(data.steam_id || '')
         }
+
+        // Fetch social links
+        const { data: links } = await supabase
+            .from('user_social_links')
+            .select('*')
+            .eq('user_id', user.id)
+
+        if (links) {
+            setSocialLinks(links)
+        }
+
+        // Fetch total hours from steam games
+        const { data: games } = await supabase
+            .from('steam_games')
+            .select('playtime_hours')
+            .eq('user_id', user.id)
+
+        if (games) {
+            const hours = games.reduce((sum, g) => sum + (g.playtime_hours || 0), 0)
+            setTotalHours(hours)
+        }
+
         setIsLoading(false)
     }, [supabase])
 
@@ -50,27 +84,25 @@ export default function SettingsPage() {
         setErrorMessage('')
 
         try {
-            // Fetch games from our API
-            const response = await fetch(`/api/steam?steamId=${steamId}`)
+            const response = await fetch(`/api/steam?steamId=${encodeURIComponent(steamId)}`)
             const data = await response.json()
 
             if (!response.ok) {
                 throw new Error(data.error || 'Failed to fetch Steam data')
             }
 
-            // Update Steam ID in profile
-            await supabase
-                .from('profiles')
-                .update({ steam_id: steamId })
-                .eq('id', profile.id)
+            const resolvedSteamId = data.steamId || steamId
+            const isFirstConnection = !profile.steam_id
 
-            // Delete existing steam games
+            const playtimeHours = data.totalPlaytimeHours || data.games.reduce(
+                (sum: number, game: SteamApiGame) => sum + game.playtimeHours, 0
+            )
+
             await supabase
                 .from('steam_games')
                 .delete()
                 .eq('user_id', profile.id)
 
-            // Insert new games
             const gamesToInsert = data.games.map((game: SteamApiGame) => ({
                 user_id: profile.id,
                 app_id: game.appId,
@@ -82,16 +114,27 @@ export default function SettingsPage() {
 
             await supabase.from('steam_games').insert(gamesToInsert)
 
-            // Check if this is first time connecting Steam (for XP)
-            if (!profile.steam_id) {
-                await supabase
-                    .from('profiles')
-                    .update({
-                        xp: profile.xp + 100,
-                        level: Math.floor(Math.sqrt((profile.xp + 100) / 100))
-                    })
-                    .eq('id', profile.id)
+            let xpGain = playtimeHours
+            if (isFirstConnection) {
+                xpGain += 100
+            }
 
+            const newXp = profile.xp + xpGain
+            const newLevel = Math.floor(Math.sqrt(newXp / 100))
+            const gameCount = data.gameCount || data.games.length
+
+            await supabase
+                .from('profiles')
+                .update({
+                    steam_id: resolvedSteamId,
+                    steam_game_count: gameCount,
+                    steam_hours: playtimeHours,
+                    xp: newXp,
+                    level: newLevel
+                })
+                .eq('id', profile.id)
+
+            if (isFirstConnection) {
                 await supabase.from('xp_transactions').insert({
                     user_id: profile.id,
                     action: 'connect_steam',
@@ -99,8 +142,25 @@ export default function SettingsPage() {
                 })
             }
 
+            if (playtimeHours > 0) {
+                await supabase.from('xp_transactions').insert({
+                    user_id: profile.id,
+                    action: 'steam_playtime',
+                    xp_amount: playtimeHours
+                })
+            }
+
             setSyncStatus('success')
-            setProfile(prev => prev ? { ...prev, steam_id: steamId } : null)
+            setProfile(prev => prev ? {
+                ...prev,
+                steam_id: resolvedSteamId,
+                steam_game_count: gameCount,
+                steam_hours: playtimeHours,
+                xp: newXp,
+                level: newLevel
+            } : null)
+            setSteamId(resolvedSteamId)
+            setTotalHours(playtimeHours)
         } catch (error) {
             console.error('Steam sync error:', error)
             setSyncStatus('error')
@@ -110,63 +170,146 @@ export default function SettingsPage() {
         }
     }
 
+    const handleSaveLink = async () => {
+        if (!newLinkUrl.trim() || !profile) return
+
+        setIsSavingLink(true)
+        try {
+            // Check if link for this platform already exists
+            const existingLink = socialLinks.find(l => l.platform === selectedPlatform)
+
+            if (existingLink) {
+                // Update
+                const { error } = await supabase
+                    .from('user_social_links')
+                    .update({ url: newLinkUrl, updated_at: new Date().toISOString() })
+                    .eq('id', existingLink.id)
+                if (error) throw error
+            } else {
+                // Insert
+                const { error } = await supabase
+                    .from('user_social_links')
+                    .insert({
+                        user_id: profile.id,
+                        platform: selectedPlatform,
+                        url: newLinkUrl
+                    })
+                if (error) throw error
+            }
+
+            // Refresh links
+            const { data: links } = await supabase
+                .from('user_social_links')
+                .select('*')
+                .eq('user_id', profile.id)
+
+            if (links) setSocialLinks(links)
+            setNewLinkUrl('')
+
+            // Grant Achievement: Social Hub (if 3+ links)
+            if ((links?.length || 0) >= 3) {
+                // Check if already has achievement
+                const { data: hasAchievement } = await supabase
+                    .from('user_achievements')
+                    .select('id')
+                    .eq('user_id', profile.id)
+                    .eq('achievement_id', (await supabase.from('achievements').select('id').eq('slug', 'social_hub').single()).data?.id)
+                    .single()
+
+                if (!hasAchievement) {
+                    const { data: achievement } = await supabase
+                        .from('achievements')
+                        .select('id, xp_reward')
+                        .eq('slug', 'social_hub')
+                        .single()
+
+                    if (achievement) {
+                        await supabase.from('user_achievements').insert({
+                            user_id: profile.id,
+                            achievement_id: achievement.id
+                        })
+                        // Add XP logic here if needed or rely on trigger/separate process
+                    }
+                }
+            }
+
+        } catch (error) {
+            console.error('Error saving link:', error)
+        } finally {
+            setIsSavingLink(false)
+        }
+    }
+
+    const handleDeleteLink = async (id: string) => {
+        try {
+            await supabase.from('user_social_links').delete().eq('id', id)
+            setSocialLinks(prev => prev.filter(l => l.id !== id))
+        } catch (error) {
+            console.error('Error deleting link:', error)
+        }
+    }
+
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[50vh]">
-                <div className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin" />
+                <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
             </div>
         )
     }
 
     return (
-        <div className="max-w-2xl mx-auto">
-            <h1 className="text-2xl font-bold text-white mb-6">Configurações</h1>
+        <div className="max-w-2xl mx-auto space-y-6">
+            <h1 className="text-2xl font-bold text-white">Configurações</h1>
 
             {/* Steam Integration */}
-            <Card className="mb-6 p-6">
-                <CardTitle className="mb-4">🎮 Integração Steam</CardTitle>
+            <Card className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                    <Image src="https://store.steampowered.com/favicon.ico" alt="Steam" width={24} height={24} />
+                    <CardTitle>Steam</CardTitle>
+                    {profile?.steam_id && (
+                        <span className="ml-auto text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
+                            Conectado
+                        </span>
+                    )}
+                </div>
 
                 <p className="text-gray-400 text-sm mb-4">
-                    Conecte sua conta Steam para mostrar seus jogos e horas jogadas no seu perfil.
-                    {profile?.steam_id && (
-                        <span className="block mt-2 text-green-400">
-                            ✓ Steam conectada: {profile.steam_id}
+                    Conecte sua Steam para sincronizar jogos e ganhar XP pelas suas horas jogadas.
+                    {totalHours > 0 && (
+                        <span className="block mt-2 text-blue-400">
+                            🎮 {totalHours.toLocaleString()} horas jogadas = +{totalHours} XP
                         </span>
                     )}
                 </p>
 
                 <div className="space-y-4">
                     <Input
-                        label="Steam ID (64-bit)"
-                        placeholder="76561198xxxxxxxxx"
+                        label="URL do Perfil Steam ou Username"
+                        placeholder="seuusername ou steamcommunity.com/id/seuusername"
                         value={steamId}
                         onChange={(e) => setSteamId(e.target.value)}
                     />
 
-                    <div className="bg-gray-800/50 p-3 rounded-lg">
-                        <p className="text-sm text-gray-400 mb-2">Como encontrar seu Steam ID:</p>
-                        <ol className="text-xs text-gray-500 list-decimal list-inside space-y-1">
-                            <li>Acesse seu perfil Steam no navegador</li>
-                            <li>A URL será algo como: steamcommunity.com/profiles/<strong>76561198xxxxxxxxx</strong></li>
-                            <li>Copie o número de 17 dígitos</li>
-                            <li>Certifique-se que o perfil está <strong>público</strong></li>
-                        </ol>
+                    <div className="bg-white/5 p-3 rounded-lg">
+                        <p className="text-sm text-gray-400 mb-2">Você pode usar:</p>
+                        <ul className="text-xs text-gray-500 list-disc list-inside space-y-1">
+                            <li>Seu <strong>username</strong> da Steam</li>
+                            <li>URL completa: steamcommunity.com/id/<strong>seuusername</strong></li>
+                            <li>Steam ID 64-bit: 76561198xxxxxxxxx</li>
+                        </ul>
                     </div>
 
                     {syncStatus === 'success' && (
                         <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
                             <p className="text-sm text-green-400">
-                                ✓ Steam sincronizada com sucesso!
-                                {!profile?.steam_id && ' Você ganhou +100 XP!'}
+                                ✓ Steam sincronizada! {totalHours > 0 && `+${totalHours} XP pelas horas jogadas!`}
                             </p>
                         </div>
                     )}
 
                     {syncStatus === 'error' && (
                         <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-                            <p className="text-sm text-red-400">
-                                ✗ {errorMessage}
-                            </p>
+                            <p className="text-sm text-red-400">✗ {errorMessage}</p>
                         </div>
                     )}
 
@@ -180,30 +323,106 @@ export default function SettingsPage() {
                 </div>
             </Card>
 
+            {/* Tags & Gamer Identity */}
+            <Card className="p-6">
+                <CardTitle className="mb-4">🏷️ Identidade Gamer</CardTitle>
+                {profile && <TagSelector userId={profile.id} />}
+            </Card>
+
+            {/* Social Links Manager */}
+            <Card className="p-6">
+                <CardTitle className="mb-4">🔗 Redes Sociais & Links</CardTitle>
+                <p className="text-gray-500 text-sm mb-6">
+                    Adicione seus perfis para criar seu hub gamer unificado.
+                </p>
+
+                {/* List Existing Links */}
+                <div className="space-y-3 mb-6">
+                    {socialLinks.map((link) => (
+                        <div key={link.id} className="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5">
+                            <div className="flex items-center gap-3">
+                                <span className="text-xl w-8 text-center">{SOCIAL_PLATFORMS[link.platform].icon}</span>
+                                <div className="min-w-0">
+                                    <p className="text-sm font-medium text-white">{SOCIAL_PLATFORMS[link.platform].name}</p>
+                                    <p className="text-xs text-gray-500 truncate max-w-[200px]">{link.url}</p>
+                                </div>
+                            </div>
+                            <Button
+                                variant="danger"
+                                size="sm"
+                                onClick={() => handleDeleteLink(link.id)}
+                                className="opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                                x
+                            </Button>
+                            {/* Mobile fix: Button always visible or use icon */}
+                            <button
+                                onClick={() => handleDeleteLink(link.id)}
+                                className="text-gray-400 hover:text-red-500 px-2"
+                            >
+                                🗑️
+                            </button>
+                        </div>
+                    ))}
+                    {socialLinks.length === 0 && (
+                        <p className="text-sm text-gray-600 italic text-center py-2">Nenhum link adicionado ainda.</p>
+                    )}
+                </div>
+
+                {/* Add New Link */}
+                <div className="pt-4 border-t border-white/10">
+                    <h4 className="text-sm font-medium text-white mb-3">Adicionar Link</h4>
+                    <div className="space-y-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            {(Object.entries(SOCIAL_PLATFORMS) as [SocialPlatform, typeof SOCIAL_PLATFORMS[SocialPlatform]][]).map(([key, info]) => (
+                                <button
+                                    key={key}
+                                    onClick={() => {
+                                        setSelectedPlatform(key)
+                                        setNewLinkUrl('')
+                                    }}
+                                    className={`flex flex-col items-center justify-center p-2 rounded-lg border transition-all ${selectedPlatform === key
+                                        ? 'bg-blue-600/20 border-blue-500 text-white'
+                                        : 'bg-white/5 border-transparent text-gray-400 hover:bg-white/10'
+                                        }`}
+                                >
+                                    <span className="text-lg mb-1">{info.icon}</span>
+                                    <span className="text-[10px]">{info.name}</span>
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="flex gap-2">
+                            <div className="flex-1">
+                                <Input
+                                    placeholder={SOCIAL_PLATFORMS[selectedPlatform].placeholder}
+                                    value={newLinkUrl}
+                                    onChange={(e) => setNewLinkUrl(e.target.value)}
+                                />
+                            </div>
+                            <Button
+                                onClick={handleSaveLink}
+                                disabled={!newLinkUrl.trim()}
+                                isLoading={isSavingLink}
+                            >
+                                Adicionar
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+
             {/* XP Actions Info */}
             <Card className="p-6">
                 <CardTitle className="mb-4">🏆 Como ganhar XP</CardTitle>
-
                 <div className="space-y-3">
-                    <div className="flex justify-between items-center p-3 bg-gray-800/30 rounded-lg">
-                        <span className="text-gray-300">Criar post</span>
-                        <span className="text-purple-400 font-bold">+10 XP</span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-800/30 rounded-lg">
-                        <span className="text-gray-300">Comentar</span>
-                        <span className="text-purple-400 font-bold">+5 XP</span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-800/30 rounded-lg">
-                        <span className="text-gray-300">Completar perfil</span>
-                        <span className="text-purple-400 font-bold">+50 XP</span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-800/30 rounded-lg">
+                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg">
                         <span className="text-gray-300">Conectar Steam</span>
-                        <span className="text-purple-400 font-bold">+100 XP</span>
+                        <span className="text-blue-400 font-bold">+100 XP</span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-800/30 rounded-lg">
-                        <span className="text-gray-300">Receber recomendação</span>
-                        <span className="text-purple-400 font-bold">+25 XP</span>
+                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                        <span className="text-gray-300">Adicionar 3+ redes sociais</span>
+                        <span className="text-blue-400 font-bold">+50 XP</span>
                     </div>
                 </div>
             </Card>

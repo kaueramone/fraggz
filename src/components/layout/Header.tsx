@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Avatar } from '@/components/ui'
+import { NotificationBell } from '@/components/notifications'
 import { cn } from '@/lib/utils/helpers'
 import { useEffect, useState } from 'react'
 import type { Profile } from '@/types'
@@ -44,12 +45,18 @@ export function Header() {
     }
 
     return (
-        <header className="fixed top-0 left-0 right-0 z-50 bg-gray-900/80 backdrop-blur-xl border-b border-gray-800">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-16">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-xl border-b border-white/10">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                <div className="flex items-center justify-between h-12 md:h-16">
                     {/* Logo */}
                     <Link href="/feed" className="flex items-center gap-2">
-                        <span className="text-2xl font-bold gradient-text">FRAGGZ</span>
+                        <Image
+                            src="/fraggz-logo.png"
+                            alt="FRAGGZ"
+                            width={100}
+                            height={26}
+                            className="h-6 md:h-8 w-auto"
+                        />
                     </Link>
 
                     {/* Navigation */}
@@ -61,8 +68,8 @@ export function Header() {
                                 className={cn(
                                     'px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
                                     pathname === item.href
-                                        ? 'bg-purple-600/20 text-purple-400'
-                                        : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                                        ? 'bg-blue-600/20 text-blue-400'
+                                        : 'text-gray-400 hover:text-white hover:bg-white/5'
                                 )}
                             >
                                 <span className="mr-2">{item.icon}</span>
@@ -72,9 +79,11 @@ export function Header() {
                     </nav>
 
                     {/* User Menu */}
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3 md:gap-4">
+                        <NotificationBell />
+
                         {profile && (
-                            <div className="flex items-center gap-3">
+                            <Link href="/profile" className="flex items-center gap-3">
                                 <div className="hidden sm:block text-right">
                                     <p className="text-sm font-medium text-white">
                                         {profile.nickname || 'Gamer'}
@@ -86,9 +95,10 @@ export function Header() {
                                 <Avatar
                                     src={profile.avatar_url}
                                     alt={profile.nickname || 'User'}
-                                    size="md"
+                                    size="sm"
+                                    className="w-8 h-8 md:w-10 md:h-10"
                                 />
-                            </div>
+                            </Link>
                         )}
                         <button
                             onClick={handleLogout}
@@ -100,22 +110,22 @@ export function Header() {
                 </div>
             </div>
 
-            {/* Mobile Navigation */}
-            <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-xl border-t border-gray-800 px-4 py-2">
+            {/* Mobile Navigation - Compact */}
+            <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-black/95 backdrop-blur-xl border-t border-white/10 px-2 py-1 safe-area-inset-bottom">
                 <div className="flex justify-around">
                     {navItems.map((item) => (
                         <Link
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                'flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all duration-200',
+                                'flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg transition-all duration-200',
                                 pathname === item.href
-                                    ? 'text-purple-400'
+                                    ? 'text-blue-400'
                                     : 'text-gray-500 hover:text-white'
                             )}
                         >
-                            <span className="text-xl">{item.icon}</span>
-                            <span className="text-xs">{item.label}</span>
+                            <span className="text-lg">{item.icon}</span>
+                            <span className="text-[10px]">{item.label}</span>
                         </Link>
                     ))}
                 </div>

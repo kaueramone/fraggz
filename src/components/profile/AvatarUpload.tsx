@@ -78,7 +78,7 @@ export function AvatarUpload({ currentAvatar, userId, onUpload }: AvatarUploadPr
         <div className="flex flex-col items-center gap-4">
             <div
                 className={cn(
-                    'relative w-32 h-32 rounded-full overflow-hidden ring-4 ring-gray-700 cursor-pointer hover:ring-purple-500 transition-all',
+                    'relative w-32 h-32 rounded-full overflow-hidden ring-4 ring-white/20 cursor-pointer hover:ring-blue-500 transition-all',
                     isUploading && 'opacity-50'
                 )}
                 onClick={() => fileInputRef.current?.click()}
@@ -86,7 +86,7 @@ export function AvatarUpload({ currentAvatar, userId, onUpload }: AvatarUploadPr
                 {preview ? (
                     <Image src={preview} alt="Avatar" fill className="object-cover" />
                 ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center text-4xl text-white">
+                    <div className="w-full h-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-4xl text-white">
                         👤
                     </div>
                 )}

@@ -1,3 +1,5 @@
 export { XPBar } from './XPBar'
 export { AvatarUpload } from './AvatarUpload'
 export { RecommendModal } from './RecommendModal'
+export { TagSelector } from './TagSelector'
+export { ProfileTags } from './ProfileTags'

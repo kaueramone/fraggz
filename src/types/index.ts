@@ -9,7 +9,12 @@ export interface Profile {
     xp: number
     level: number
     steam_id: string | null
+    steam_game_count: number
+    steam_hours: number
     recommendations_count: number
+    followers_count: number
+    following_count: number
+    pinned_post_id: string | null
     created_at: string
     updated_at: string
 }
@@ -98,6 +103,114 @@ export interface XpTransaction {
     created_at: string
 }
 
+// MVP+ Types
+
+export interface Follow {
+    id: string
+    follower_id: string
+    following_id: string
+    created_at: string
+}
+
+export interface Notification {
+    id: string
+    user_id: string
+    type: NotificationType
+    actor_id: string
+    reference_id: string | null
+    reference_type: string | null
+    message: string | null
+    is_read: boolean
+    created_at: string
+    // Joined
+    actor?: Profile
+}
+
+export type NotificationType = 'follow' | 'comment' | 'recommendation' | 'duo_reply' | 'achievement'
+
+export interface Tag {
+    id: string
+    name: string
+    category: 'genre' | 'role' | 'style'
+    icon: string | null
+    created_at: string
+}
+
+export interface UserTag {
+    id: string
+    user_id: string
+    tag_id: string
+    created_at: string
+    // Joined
+    tag?: Tag
+}
+
+export interface Achievement {
+    id: string
+    slug: string
+    name: string
+    description: string | null
+    icon: string
+    xp_reward: number
+    created_at: string
+}
+
+export interface UserAchievement {
+    id: string
+    user_id: string
+    achievement_id: string
+    unlocked_at: string
+    // Joined
+    achievement?: Achievement
+}
+
+export interface SocialLink {
+    id: string
+    user_id: string
+    platform: SocialPlatform
+    url: string
+    created_at: string
+    updated_at: string
+}
+
+export type SocialPlatform =
+    | 'twitch'
+    | 'youtube'
+    | 'discord'
+    | 'twitter'
+    | 'instagram'
+    | 'tiktok'
+    | 'linkedin'
+    | 'github'
+    | 'artstation'
+    | 'steam'
+
+export interface Report {
+    id: string
+    reporter_id: string
+    reported_type: 'post' | 'comment' | 'profile' | 'duo_post'
+    reported_id: string
+    reason: string
+    description: string | null
+    status: 'pending' | 'reviewed' | 'resolved' | 'dismissed'
+    created_at: string
+    reviewed_at: string | null
+}
+
+// Social platform metadata
+export const SOCIAL_PLATFORMS: Record<SocialPlatform, { name: string; icon: string; placeholder: string }> = {
+    twitch: { name: 'Twitch', icon: '🎥', placeholder: 'https://twitch.tv/username' },
+    youtube: { name: 'YouTube', icon: '▶️', placeholder: 'https://youtube.com/@channel' },
+    discord: { name: 'Discord', icon: '🎮', placeholder: 'username#0000 ou link de convite' },
+    twitter: { name: 'X (Twitter)', icon: '🐦', placeholder: 'https://x.com/username' },
+    instagram: { name: 'Instagram', icon: '📸', placeholder: 'https://instagram.com/username' },
+    tiktok: { name: 'TikTok', icon: '🎵', placeholder: 'https://tiktok.com/@username' },
+    linkedin: { name: 'LinkedIn', icon: '💼', placeholder: 'https://linkedin.com/in/username' },
+    github: { name: 'GitHub', icon: '🧑‍💻', placeholder: 'https://github.com/username' },
+    artstation: { name: 'ArtStation', icon: '🎨', placeholder: 'https://artstation.com/username' },
+    steam: { name: 'Steam', icon: '🕹️', placeholder: 'https://steamcommunity.com/id/username' },
+}
+
 // XP Actions
 export type XpAction =
     | 'create_post'
@@ -105,6 +218,8 @@ export type XpAction =
     | 'complete_profile'
     | 'connect_steam'
     | 'receive_recommendation'
+    | 'steam_playtime'
+    | 'achievement'
 
 // Recommendation reasons
 export const RECOMMENDATION_REASONS = [
@@ -119,6 +234,19 @@ export const RECOMMENDATION_REASONS = [
 ] as const
 
 export type RecommendationReason = typeof RECOMMENDATION_REASONS[number]
+
+// Report reasons
+export const REPORT_REASONS = [
+    'Spam ou propaganda',
+    'Conteúdo ofensivo',
+    'Assédio ou bullying',
+    'Perfil falso',
+    'Conteúdo inadequado',
+    'Trapaça/Cheating',
+    'Outro',
+] as const
+
+export type ReportReason = typeof REPORT_REASONS[number]
 
 // Popular games for filters
 export const POPULAR_GAMES = [

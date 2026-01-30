@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: "FRAGGZ - O Ecossistema Social do Gamer",
   description: "Unifique sua presença gamer, encontre seu duo/squad, compartilhe conquistas e construa sua reputação.",
   keywords: ["gamer", "social", "steam", "duo", "squad", "esports", "gaming"],
+  icons: {
+    icon: "/favicon.png",
+    apple: "/favicon.png",
+  },
 };
 
 export default function RootLayout({
