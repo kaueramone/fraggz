@@ -295,7 +295,7 @@ export default function ProfilePage() {
                             <button
                                 key={game.id}
                                 onClick={() => setAsCurrentGame(game.name)}
-                                className={`relative group overflow-hidden rounded-lg border transition-all ${currentGame === game.name
+                                className={`relative group overflow-hidden rounded-lg border transition-all cursor-pointer ${currentGame === game.name
                                     ? 'border-green-500 ring-2 ring-green-500/30'
                                     : 'border-white/10 hover:border-white/30'
                                     }`}

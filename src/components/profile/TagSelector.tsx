@@ -111,7 +111,7 @@ export function TagSelector({ userId, onUpdate }: TagSelectorProps) {
                                     key={tag.id}
                                     onClick={() => toggleTag(tag.id)}
                                     className={`
-                                        flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all
+                                        flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer
                                         ${isSelected
                                             ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/25 border border-purple-500'
                                             : 'bg-white/5 text-gray-400 border border-white/5 hover:bg-white/10 hover:border-white/20'

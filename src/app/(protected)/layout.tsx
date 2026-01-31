@@ -1,4 +1,4 @@
-import { Header } from '@/components/layout'
+import { Header, Sidebar } from '@/components/layout'
 
 export default function ProtectedLayout({
     children,
@@ -8,8 +8,11 @@ export default function ProtectedLayout({
     return (
         <div className="min-h-screen bg-pattern">
             <Header />
-            <main className="pt-14 md:pt-20 pb-16 md:pb-8 px-2 md:px-4 max-w-4xl mx-auto">
-                {children}
+            <Sidebar />
+            <main className="pt-14 md:pt-20 pb-16 md:pb-8 md:pl-64 px-2 md:px-4 max-w-7xl mx-auto">
+                <div className="max-w-4xl mx-auto">
+                    {children}
+                </div>
             </main>
         </div>
     )
