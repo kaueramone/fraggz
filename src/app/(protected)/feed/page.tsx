@@ -11,28 +11,25 @@ export default function FeedPage() {
     const [currentUserId, setCurrentUserId] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
-    const [errorMsg, setErrorMsg] = useState<string | null>(null)
-
     const fetchPosts = useCallback(async () => {
-        setErrorMsg(null)
         const { data: { user } } = await supabase.auth.getUser()
         if (user) {
             setCurrentUserId(user.id)
         }
 
         // Fetch posts with profile and check if user liked
+        // Explicitly specifying the foreign key constraint 'posts_user_id_fkey' to resolve ambiguity
         const { data: postsData, error } = await supabase
             .from('posts')
             .select(`
         *,
-        profile:profiles(*)
+        profile:profiles!posts_user_id_fkey(*)
       `)
             .order('created_at', { ascending: false })
             .limit(50)
 
         if (error) {
             console.error('Error fetching posts:', error)
-            setErrorMsg(error.message)
         }
 
         if (postsData && user) {
@@ -80,13 +77,6 @@ export default function FeedPage() {
         <div>
             <h1 className="text-2xl font-bold text-white mb-6">Feed</h1>
 
-            {errorMsg && (
-                <div className="bg-red-500/10 border border-red-500 text-red-400 p-4 rounded mb-6">
-                    <p className="font-bold">Erro ao carregar posts:</p>
-                    <p>{errorMsg}</p>
-                </div>
-            )}
-
             {currentUserId && (
                 <CreatePost onPostCreated={fetchPosts} />
             )}
@@ -95,12 +85,6 @@ export default function FeedPage() {
                 <div className="text-center py-12">
                     <p className="text-4xl mb-4">🎮</p>
                     <p className="text-gray-400">Nenhum post ainda. Seja o primeiro!</p>
-                    <div className="mt-4 p-4 bg-gray-800 rounded text-left text-xs font-mono text-gray-500 overflow-auto">
-                        <p>Debug Info:</p>
-                        <p>User ID: {currentUserId || 'Not logged in'}</p>
-                        <p>Error: {errorMsg || 'None'}</p>
-                        <p>Posts Length: {posts.length}</p>
-                    </div>
                 </div>
             ) : (
                 <div>
