@@ -86,6 +86,23 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
         setIsSubmittingComment(false)
     }
 
+    const handleDelete = async () => {
+        if (!confirm('Tem certeza que deseja deletar este post?')) return
+
+        const { error } = await supabase
+            .from('posts')
+            .delete()
+            .eq('id', post.id)
+            .eq('user_id', currentUserId) // Safety check
+
+        if (error) {
+            console.error('Error deleting post:', error)
+            alert('Erro ao deletar post')
+        } else {
+            onUpdate?.()
+        }
+    }
+
     // Render embedded media
     const renderMedia = () => {
         if (!post.link_url) return null
@@ -138,7 +155,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
         <Card className="mb-4" hover>
             {/* Header */}
             <div className="flex items-start gap-3 mb-3">
-                <Link href={`/profile/${post.user_id}`}>
+                <Link href={`/u/${post.profile?.nickname}`}>
                     <Avatar
                         src={post.profile?.avatar_url}
                         alt={post.profile?.nickname || 'User'}
@@ -146,7 +163,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
                     />
                 </Link>
                 <div className="flex-1 min-w-0">
-                    <Link href={`/profile/${post.user_id}`} className="hover:underline">
+                    <Link href={`/u/${post.profile?.nickname}`} className="hover:underline">
                         <p className="font-medium text-white truncate">
                             {post.profile?.nickname || 'Gamer Anônimo'}
                         </p>
@@ -155,6 +172,15 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
                         {formatDate(post.created_at)} · Nível {post.profile?.level || 0}
                     </p>
                 </div>
+                {currentUserId === post.user_id && (
+                    <button
+                        onClick={handleDelete}
+                        className="text-gray-500 hover:text-red-500 transition-colors px-2 py-1"
+                        title="Deletar post"
+                    >
+                        🗑️
+                    </button>
+                )}
             </div>
 
             {/* Content */}
