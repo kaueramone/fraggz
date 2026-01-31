@@ -421,8 +421,41 @@ export default function SettingsPage() {
                         <span className="text-gray-300">Adicionar 3+ redes sociais</span>
                         <span className="text-blue-400 font-bold">+50 XP</span>
                     </div>
+                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-dashed border-gray-700">
+                        <span className="text-gray-400">Recomendar um jogador</span>
+                        <span className="text-blue-400/70 font-bold">+20 XP</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-dashed border-gray-700">
+                        <span className="text-gray-400">Receber uma recomendação</span>
+                        <span className="text-blue-400/70 font-bold">+50 XP</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-dashed border-gray-700">
+                        <span className="text-gray-400">Criar seu primeiro post</span>
+                        <span className="text-blue-400/70 font-bold">+10 XP</span>
+                    </div>
+                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-dashed border-gray-700">
+                        <span className="text-gray-400">Horas de jogo na Steam</span>
+                        <span className="text-blue-400/70 font-bold">1h = 1 XP</span>
+                    </div>
                 </div>
             </Card>
+
+            {/* Coming Soon Settings */}
+            <div className="opacity-50 pointer-events-none filter grayscale">
+                <Card className="p-6 mb-6">
+                    <CardTitle className="mb-2">🔔 Notificações (Em Breve)</CardTitle>
+                    <p className="text-sm text-gray-500">
+                        Gerencie quais notificações você deseja receber por e-mail e push.
+                    </p>
+                </Card>
+
+                <Card className="p-6">
+                    <CardTitle className="mb-2">🔒 Privacidade (Em Breve)</CardTitle>
+                    <p className="text-sm text-gray-500">
+                        Controle quem pode ver seu perfil, seus jogos e suas atividades.
+                    </p>
+                </Card>
+            </div>
         </div>
     )
 }

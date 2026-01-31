@@ -1,4 +1,8 @@
 // Database types
+export type UserRole = 'user' | 'mod' | 'admin'
+export type ReportTargetType = 'post' | 'user' | 'comment'
+export type ReportStatus = 'pending' | 'resolved' | 'dismissed'
+
 export interface Profile {
     id: string
     nickname: string | null
@@ -15,6 +19,8 @@ export interface Profile {
     followers_count: number
     following_count: number
     pinned_post_id: string | null
+    role?: UserRole
+    is_banned?: boolean
     created_at: string
     updated_at: string
 }
@@ -86,6 +92,24 @@ export interface Recommendation {
     // Joined fields
     from_profile?: Profile
 }
+
+export interface Report {
+    id: string
+    reporter_id: string
+    target_type: ReportTargetType
+    target_id: string
+    reason: string
+    description: string | null
+    status: ReportStatus
+    created_at: string
+    updated_at: string
+    resolved_by: string | null
+    resolved_at: string | null
+    // Joined fields
+    reporter?: Profile
+    resolver?: Profile
+}
+
 
 export interface SteamGame {
     id: string
@@ -187,17 +211,6 @@ export type SocialPlatform =
     | 'artstation'
     | 'steam'
 
-export interface Report {
-    id: string
-    reporter_id: string
-    reported_type: 'post' | 'comment' | 'profile' | 'duo_post'
-    reported_id: string
-    reason: string
-    description: string | null
-    status: 'pending' | 'reviewed' | 'resolved' | 'dismissed'
-    created_at: string
-    reviewed_at: string | null
-}
 
 // Social platform metadata
 export const SOCIAL_PLATFORMS: Record<SocialPlatform, { name: string; icon: string; placeholder: string }> = {

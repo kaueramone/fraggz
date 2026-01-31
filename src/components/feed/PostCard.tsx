@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Avatar, Card, Button, Textarea } from '@/components/ui'
 import { formatDate, getYouTubeEmbedUrl, getTwitchEmbedUrl } from '@/lib/utils/helpers'
+import { ReportModal } from '@/components/moderation'
 import type { Post, Comment } from '@/types'
 
 interface PostCardProps {
@@ -22,6 +23,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
     const [likesCount, setLikesCount] = useState(post.likes_count)
     const [isLoadingComments, setIsLoadingComments] = useState(false)
     const [isSubmittingComment, setIsSubmittingComment] = useState(false)
+    const [showReportModal, setShowReportModal] = useState(false)
 
     const handleLike = async () => {
         if (isLiked) {
@@ -179,15 +181,26 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
                         {formatDate(post.created_at)} · Nível {post.profile?.level || 0}
                     </p>
                 </div>
-                {currentUserId === post.user_id && (
-                    <button
-                        onClick={handleDelete}
-                        className="text-gray-500 hover:text-red-500 transition-colors px-2 py-1 cursor-pointer"
-                        title="Deletar post"
-                    >
-                        🗑️
-                    </button>
-                )}
+                <div className="flex gap-2">
+                    {currentUserId === post.user_id && (
+                        <button
+                            onClick={handleDelete}
+                            className="text-gray-500 hover:text-red-500 transition-colors px-2 py-1 cursor-pointer"
+                            title="Deletar post"
+                        >
+                            🗑️
+                        </button>
+                    )}
+                    {currentUserId !== post.user_id && (
+                        <button
+                            onClick={() => setShowReportModal(true)}
+                            className="text-gray-500 hover:text-yellow-500 transition-colors px-2 py-1 cursor-pointer"
+                            title="Reportar post"
+                        >
+                            🚨
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* Content */}
@@ -270,6 +283,20 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
                         </>
                     )}
                 </div>
+            )}
+
+            {/* Report Modal */}
+            {showReportModal && (
+                <ReportModal
+                    targetType="post"
+                    targetId={post.id}
+                    targetName={post.content.substring(0, 100)}
+                    onClose={() => setShowReportModal(false)}
+                    onSuccess={() => {
+                        setShowReportModal(false)
+                        alert('Denúncia enviada com sucesso!')
+                    }}
+                />
             )}
         </Card>
     )
