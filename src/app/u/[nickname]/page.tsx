@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Card, Button } from '@/components/ui'
 import { FollowButton, SocialLinks } from '@/components/social'
-import { XPBar, ProfileTags } from '@/components/profile'
+import { XPBar, ProfileTags, RecommendButton } from '@/components/profile'
 import { Metadata } from 'next'
 
 interface Props {
@@ -160,10 +160,16 @@ export default async function PublicProfilePage({ params }: Props) {
                                     </div>
 
                                     {!isOwner && currentUser && (
-                                        <FollowButton
-                                            targetUserId={profile.id}
-                                            initialIsFollowing={isFollowing}
-                                        />
+                                        <div className="flex flex-col gap-2">
+                                            <FollowButton
+                                                targetUserId={profile.id}
+                                                initialIsFollowing={isFollowing}
+                                            />
+                                            <RecommendButton
+                                                targetUser={profile}
+                                                currentUserId={currentUser.id}
+                                            />
+                                        </div>
                                     )}
                                 </div>
 
