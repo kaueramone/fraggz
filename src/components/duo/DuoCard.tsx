@@ -67,7 +67,7 @@ export function DuoCard({ duoPost, currentUserId, onUpdate }: DuoCardProps) {
         <Card className="mb-4" hover>
             {/* Header */}
             <div className="flex items-start gap-3 mb-3">
-                <Link href={`/profile/${duoPost.user_id}`}>
+                <Link href={`/u/${duoPost.profile?.nickname}`}>
                     <Avatar
                         src={duoPost.profile?.avatar_url}
                         alt={duoPost.profile?.nickname || 'User'}
@@ -75,7 +75,7 @@ export function DuoCard({ duoPost, currentUserId, onUpdate }: DuoCardProps) {
                     />
                 </Link>
                 <div className="flex-1 min-w-0">
-                    <Link href={`/profile/${duoPost.user_id}`} className="hover:underline">
+                    <Link href={`/u/${duoPost.profile?.nickname}`} className="hover:underline">
                         <p className="font-medium text-white truncate">
                             {duoPost.profile?.nickname || 'Gamer Anônimo'}
                         </p>
@@ -97,8 +97,8 @@ export function DuoCard({ duoPost, currentUserId, onUpdate }: DuoCardProps) {
                     🎮 {duoPost.game}
                 </span>
                 <span className={`px-3 py-1 rounded-full text-sm ${duoPost.match_type === 'ranked'
-                        ? 'bg-orange-600/20 border border-orange-500/30 text-orange-300'
-                        : 'bg-green-600/20 border border-green-500/30 text-green-300'
+                    ? 'bg-orange-600/20 border border-orange-500/30 text-orange-300'
+                    : 'bg-green-600/20 border border-green-500/30 text-green-300'
                     }`}>
                     {duoPost.match_type === 'ranked' ? '🏆 Ranked' : '🎯 Casual'}
                 </span>

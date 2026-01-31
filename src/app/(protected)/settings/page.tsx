@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardTitle, Button, Input } from '@/components/ui'
 import { TagSelector } from '@/components/profile'
+import { getPlatformIcon } from '@/components/social'
 import type { Profile, SocialLink, SocialPlatform } from '@/types'
 import { SOCIAL_PLATFORMS } from '@/types'
 
@@ -341,7 +342,9 @@ export default function SettingsPage() {
                     {socialLinks.map((link) => (
                         <div key={link.id} className="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5">
                             <div className="flex items-center gap-3">
-                                <span className="text-xl w-8 text-center">{SOCIAL_PLATFORMS[link.platform].icon}</span>
+                                <span className="text-xl w-8 text-center flex justify-center text-gray-400">
+                                    {getPlatformIcon(link.platform)}
+                                </span>
                                 <div className="min-w-0">
                                     <p className="text-sm font-medium text-white">{SOCIAL_PLATFORMS[link.platform].name}</p>
                                     <p className="text-xs text-gray-500 truncate max-w-[200px]">{link.url}</p>
@@ -351,17 +354,9 @@ export default function SettingsPage() {
                                 variant="danger"
                                 size="sm"
                                 onClick={() => handleDeleteLink(link.id)}
-                                className="opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                                 x
                             </Button>
-                            {/* Mobile fix: Button always visible or use icon */}
-                            <button
-                                onClick={() => handleDeleteLink(link.id)}
-                                className="text-gray-400 hover:text-red-500 px-2"
-                            >
-                                🗑️
-                            </button>
                         </div>
                     ))}
                     {socialLinks.length === 0 && (
@@ -386,7 +381,9 @@ export default function SettingsPage() {
                                         : 'bg-white/5 border-transparent text-gray-400 hover:bg-white/10'
                                         }`}
                                 >
-                                    <span className="text-lg mb-1">{info.icon}</span>
+                                    <span className="mb-1 pointer-events-none">
+                                        {getPlatformIcon(key)}
+                                    </span>
                                     <span className="text-[10px]">{info.name}</span>
                                 </button>
                             ))}
