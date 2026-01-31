@@ -25,6 +25,7 @@ export default function FeedPage() {
         *,
         profile:profiles!posts_user_id_fkey(*)
       `)
+            .order('is_pinned', { ascending: false })
             .order('created_at', { ascending: false })
             .limit(50)
 

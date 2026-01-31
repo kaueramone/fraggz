@@ -31,6 +31,8 @@ export interface Post {
     // Joined fields
     profile?: Profile
     user_has_liked?: boolean
+    is_pinned?: boolean
+    pinned_at?: string
 }
 
 export interface DuoPost {

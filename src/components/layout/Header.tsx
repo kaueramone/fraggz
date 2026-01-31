@@ -6,8 +6,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Avatar } from '@/components/ui'
 import { NotificationBell } from '@/components/notifications'
+import { SearchBar } from '@/components/search'
 import { cn } from '@/lib/utils/helpers'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import type { Profile } from '@/types'
 
 const navItems = [
@@ -77,6 +78,13 @@ export function Header() {
                             </Link>
                         ))}
                     </nav>
+
+                    {/* Search Bar - Hidden on very small screens, visible on md+ */}
+                    <div className="hidden md:block w-64 mx-4">
+                        <Suspense fallback={<div className="w-64 h-10 bg-gray-900/50 rounded-lg animate-pulse" />}>
+                            <SearchBar />
+                        </Suspense>
+                    </div>
 
                     {/* User Menu */}
                     <div className="flex items-center gap-3 md:gap-4">

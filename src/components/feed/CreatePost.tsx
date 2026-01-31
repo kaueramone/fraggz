@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Button, Textarea, Card } from '@/components/ui'
 import { extractLinkType } from '@/lib/utils/helpers'
+import { checkAndUnlockAchievement } from '@/lib/achievements'
 
 interface CreatePostProps {
     onPostCreated?: () => void
@@ -36,6 +37,9 @@ export function CreatePost({ onPostCreated }: CreatePostProps) {
             })
 
             if (!error) {
+                // Check achievement async (don't block UI)
+                checkAndUnlockAchievement(supabase, user.id, 'first_post')
+
                 setContent('')
                 setLinkUrl('')
                 setShowLinkInput(false)

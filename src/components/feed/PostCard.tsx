@@ -163,11 +163,18 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
                     />
                 </Link>
                 <div className="flex-1 min-w-0">
-                    <Link href={`/u/${post.profile?.nickname}`} className="hover:underline cursor-pointer">
-                        <p className="font-medium text-white truncate">
-                            {post.profile?.nickname || 'Gamer Anônimo'}
-                        </p>
-                    </Link>
+                    <div className="flex items-center gap-2">
+                        <Link href={`/u/${post.profile?.nickname}`} className="hover:underline cursor-pointer">
+                            <p className="font-medium text-white truncate">
+                                {post.profile?.nickname || 'Gamer Anônimo'}
+                            </p>
+                        </Link>
+                        {post.is_pinned && (
+                            <span className="text-xs bg-purple-600/20 text-purple-300 border border-purple-600/50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                📌 Fixado
+                            </span>
+                        )}
+                    </div>
                     <p className="text-xs text-gray-500">
                         {formatDate(post.created_at)} · Nível {post.profile?.level || 0}
                     </p>
