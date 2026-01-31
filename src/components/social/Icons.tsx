@@ -171,17 +171,10 @@ export function SteamIcon(props: React.SVGProps<SVGSVGElement>) {
             width="24"
             height="24"
             viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            fill="currentColor"
             {...props}
         >
-            <path d="M12 2a10 10 0 1 0 10 10" />
-            <path d="M12 12a3 3 0 1 0 3 3" />
-            <path d="m15 15-3-3" />
-            <path d="M12 12a3 3 0 1 0-3-3" />
+            <path d="M11.979 0C5.698 0 .6 5.1.6 11.378c0 4.866 3.085 8.985 7.423 10.642l1.649-6.307a3.465 3.465 0 0 1-1.096-2.484c0-1.916 1.554-3.47 3.47-3.47 1.917 0 3.472 1.554 3.472 3.47 0 1.917-1.555 3.472-3.472 3.472-.31 0-.61-.044-.897-.123l-3.666 5.346c1.35.297 2.756.46 4.2.46C18.28 22.384 23.4 17.283 23.4 11s-5.1-6.282-11.421-6.282V0zm.45 13.585a2.536 2.536 0 1 0 0-5.072 2.536 2.536 0 0 0 0 5.072z" />
         </svg>
     )
 }

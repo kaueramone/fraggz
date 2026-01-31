@@ -18,7 +18,7 @@ export default function FeedPage() {
         }
 
         // Fetch posts with profile and check if user liked
-        const { data: postsData } = await supabase
+        const { data: postsData, error } = await supabase
             .from('posts')
             .select(`
         *,
@@ -26,6 +26,10 @@ export default function FeedPage() {
       `)
             .order('created_at', { ascending: false })
             .limit(50)
+
+        if (error) {
+            console.error('Error fetching posts:', error)
+        }
 
         if (postsData && user) {
             // Check which posts the user has liked
