@@ -324,6 +324,58 @@ export default function SettingsPage() {
                 </div>
             </Card>
 
+            {/* Coming Soon: Other Gaming Platforms */}
+            <div className="opacity-50 pointer-events-none filter grayscale">
+                <Card className="p-6">
+                    <CardTitle className="mb-2">🎮 Outras Plataformas de Jogos (Em Breve)</CardTitle>
+                    <p className="text-sm text-gray-500 mb-4">
+                        Sincronize suas contas de outras plataformas para um perfil gamer completo.
+                    </p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div className="p-3 bg-white/5 rounded-lg border border-white/5 text-center">
+                            <p className="text-2xl mb-1">🎯</p>
+                            <p className="text-xs text-gray-400">Epic Games</p>
+                        </div>
+                        <div className="p-3 bg-white/5 rounded-lg border border-white/5 text-center">
+                            <p className="text-2xl mb-1">🎮</p>
+                            <p className="text-xs text-gray-400">PlayStation</p>
+                        </div>
+                        <div className="p-3 bg-white/5 rounded-lg border border-white/5 text-center">
+                            <p className="text-2xl mb-1">🟢</p>
+                            <p className="text-xs text-gray-400">Xbox Live</p>
+                        </div>
+                        <div className="p-3 bg-white/5 rounded-lg border border-white/5 text-center">
+                            <p className="text-2xl mb-1">🎲</p>
+                            <p className="text-xs text-gray-400">Battle.net</p>
+                        </div>
+                    </div>
+                </Card>
+            </div>
+
+            {/* Coming Soon: Streaming Platforms */}
+            <div className="opacity-50 pointer-events-none filter grayscale">
+                <Card className="p-6">
+                    <CardTitle className="mb-2">📺 Plataformas de Streaming (Em Breve)</CardTitle>
+                    <p className="text-sm text-gray-500 mb-4">
+                        Conecte suas contas de streaming para compartilhar suas lives e vídeos.
+                    </p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div className="p-3 bg-white/5 rounded-lg border border-white/5 text-center">
+                            <p className="text-2xl mb-1">🎥</p>
+                            <p className="text-xs text-gray-400">Twitch</p>
+                        </div>
+                        <div className="p-3 bg-white/5 rounded-lg border border-white/5 text-center">
+                            <p className="text-2xl mb-1">▶️</p>
+                            <p className="text-xs text-gray-400">YouTube Gaming</p>
+                        </div>
+                        <div className="p-3 bg-white/5 rounded-lg border border-white/5 text-center">
+                            <p className="text-2xl mb-1">⚡</p>
+                            <p className="text-xs text-gray-400">Kick</p>
+                        </div>
+                    </div>
+                </Card>
+            </div>
+
             {/* Tags & Gamer Identity */}
             <Card className="p-6">
                 <CardTitle className="mb-4">🏷️ Identidade Gamer</CardTitle>
