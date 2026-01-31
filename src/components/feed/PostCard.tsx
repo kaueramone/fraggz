@@ -155,7 +155,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
         <Card className="mb-4" hover>
             {/* Header */}
             <div className="flex items-start gap-3 mb-3">
-                <Link href={`/u/${post.profile?.nickname}`}>
+                <Link href={`/u/${post.profile?.nickname}`} className="cursor-pointer">
                     <Avatar
                         src={post.profile?.avatar_url}
                         alt={post.profile?.nickname || 'User'}
@@ -163,7 +163,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
                     />
                 </Link>
                 <div className="flex-1 min-w-0">
-                    <Link href={`/u/${post.profile?.nickname}`} className="hover:underline">
+                    <Link href={`/u/${post.profile?.nickname}`} className="hover:underline cursor-pointer">
                         <p className="font-medium text-white truncate">
                             {post.profile?.nickname || 'Gamer Anônimo'}
                         </p>
@@ -175,7 +175,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
                 {currentUserId === post.user_id && (
                     <button
                         onClick={handleDelete}
-                        className="text-gray-500 hover:text-red-500 transition-colors px-2 py-1"
+                        className="text-gray-500 hover:text-red-500 transition-colors px-2 py-1 cursor-pointer"
                         title="Deletar post"
                     >
                         🗑️
@@ -193,7 +193,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
             <div className="flex items-center gap-4 mt-4 pt-3 border-t border-gray-700/50">
                 <button
                     onClick={handleLike}
-                    className={`flex items-center gap-1.5 text-sm transition-colors ${isLiked ? 'text-pink-500' : 'text-gray-400 hover:text-pink-500'
+                    className={`flex items-center gap-1.5 text-sm transition-colors cursor-pointer ${isLiked ? 'text-pink-500' : 'text-gray-400 hover:text-pink-500'
                         }`}
                 >
                     <span>{isLiked ? '❤️' : '🤍'}</span>
@@ -202,7 +202,7 @@ export function PostCard({ post, currentUserId, onUpdate }: PostCardProps) {
 
                 <button
                     onClick={loadComments}
-                    className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-purple-400 transition-colors"
+                    className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-purple-400 transition-colors cursor-pointer"
                 >
                     <span>💬</span>
                     <span>{post.comments_count}</span>

@@ -67,7 +67,7 @@ export function DuoCard({ duoPost, currentUserId, onUpdate }: DuoCardProps) {
         <Card className="mb-4" hover>
             {/* Header */}
             <div className="flex items-start gap-3 mb-3">
-                <Link href={`/u/${duoPost.profile?.nickname}`}>
+                <Link href={`/u/${duoPost.profile?.nickname}`} className="cursor-pointer">
                     <Avatar
                         src={duoPost.profile?.avatar_url}
                         alt={duoPost.profile?.nickname || 'User'}
@@ -75,7 +75,7 @@ export function DuoCard({ duoPost, currentUserId, onUpdate }: DuoCardProps) {
                     />
                 </Link>
                 <div className="flex-1 min-w-0">
-                    <Link href={`/u/${duoPost.profile?.nickname}`} className="hover:underline">
+                    <Link href={`/u/${duoPost.profile?.nickname}`} className="hover:underline cursor-pointer">
                         <p className="font-medium text-white truncate">
                             {duoPost.profile?.nickname || 'Gamer Anônimo'}
                         </p>
